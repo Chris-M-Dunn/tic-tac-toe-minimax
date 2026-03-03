@@ -1,1 +1,2 @@
-from user_interface import UserInterface
+from model import TicTacToeModel
+from view import TicTacToeView
