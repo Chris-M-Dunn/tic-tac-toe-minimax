@@ -37,10 +37,7 @@ class TicTacToeView:
         number_picker_width = 500
         number_picker_height = 200
 
-        main_window_x = self.window.winfo_x()
-        main_window_y = self.window.winfo_y()
-        main_window_width = self.window.winfo_width()
-        main_window_height = self.window.winfo_height()
+        main_window_x, main_window_y, main_window_width, main_window_height = self.get_main_window_info()
 
         number_picker = tkinter.Toplevel(self.window)
         number_picker.title("Select your number")
@@ -74,6 +71,56 @@ class TicTacToeView:
         y = row * self.CELL_SIZE + self.CELL_SIZE // 2
         self.canvas.create_text(x, y, text=str(number), fill=self.ACCENT_COLOR, font=("Arial", 96, "bold"))
 
+    def highlight_winning_cells(self, winning_cells):
+        for row, column in winning_cells:
+            x1 = column * self.CELL_SIZE + self.PADDING
+            y1 = row * self.CELL_SIZE + self.PADDING
+            x2 = (column + 1) * self.CELL_SIZE - self.PADDING
+            y2 = (row + 1) * self.CELL_SIZE - self.PADDING
+
+            self.canvas.create_rectangle(x1, y1, x2, y2, outline=self.ACCENT_COLOR, width=5)
+
+    def open_game_over(self, result):
+        game_over_width = 500
+        game_over_height = 200
+
+        main_window_x, main_window_y, main_window_width, main_window_height = self.get_main_window_info()
+
+        game_over = tkinter.Toplevel(self.window)
+        game_over.title("Select your number")
+        game_over.configure(bg=self.BACKGROUND_COLOR)
+        game_over.resizable(False, False)
+
+        game_over_x = main_window_x + (main_window_width - game_over_width) // 2
+        game_over_y = main_window_y + (main_window_height - game_over_height) // 2
+        game_over.geometry(f"{game_over_width}x{game_over_height}+{game_over_x}+{game_over_y}")
+        game_over.grab_set()
+
+        if result == "Draw":
+            label_text = "It's a draw!"
+        else:
+            label_text = f"{result.capitalize()} Player wins!"
+
+        label = tkinter.Label(game_over, text=label_text, bg=self.BACKGROUND_COLOR, fg="#ffffff", font=("Arial", 24, "bold"))
+        label.pack(pady=20)
+
+        new_game_button = tkinter.Button(game_over, text="New game", width=12, height=2, font=("Arial", 16), bg=self.BACKGROUND_COLOR, fg="#ffffff", command=lambda: self.reset_game(game_over))
+        new_game_button.pack(pady=10)
+
+    def reset_game(self, game_over_window):
+        self.model.__init__()
+        self.canvas.delete("all")
+        self.draw_game_board()
+        game_over_window.destroy()
+
+    def get_main_window_info(self):
+        main_x = self.window.winfo_x()
+        main_y = self.window.winfo_y()
+        main_w = self.window.winfo_width()
+        main_h = self.window.winfo_height()
+
+        return main_x, main_y, main_w, main_h
+
     def handle_click(self, event):
         if self.model.get_selected_number() is None:
             self.open_number_picker()
@@ -97,6 +144,19 @@ class TicTacToeView:
         else:
             self.model.remove_even_number(selected_number)
 
+        self.place_number(row, column, selected_number)
+
+        winning_cells = self.model.check_for_win()
+
+        if winning_cells:
+            winner = self.model.get_current_player()
+            self.highlight_winning_cells(winning_cells)
+            self.open_game_over(winner)
+            return
+        
+        if self.model.check_for_draw():
+            self.open_game_over("Draw")
+            return
+
         self.model.switch_player_turn()
         self.model.clear_selected_number()
-        self.place_number(row, column, selected_number)

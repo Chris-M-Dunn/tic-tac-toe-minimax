@@ -41,3 +41,30 @@ class TicTacToeModel:
             self.current_player_turn = "even"
         else:
             self.current_player_turn = "odd"
+
+    def check_for_win(self):
+        size = len(self.game_board)
+        lines = []
+
+        for row in range(size):
+            lines.append([(row, column) for column in range(size)])
+
+        for column in range(size):
+            lines.append([(row, column) for row in range(size)])
+
+        lines.append([(i, i) for i in range(size)])
+        lines.append([(i, size - 1 - i) for i in range(size)])
+
+        for line in lines:
+            values = [self.game_board[row][column] for row, column in line]
+
+            if None not in values and sum(values) == 15:
+                return line
+        
+        return None
+    
+    def check_for_draw(self):
+        for row in self.game_board:
+            if None in row:
+                return False
+        return self.check_for_win() is None
