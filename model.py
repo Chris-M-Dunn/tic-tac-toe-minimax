@@ -67,4 +67,16 @@ class TicTacToeModel:
         for row in self.game_board:
             if None in row:
                 return False
+            
         return self.check_for_win() is None
+    
+    def get_game_result(self):
+        winning_cells = self.check_for_win()
+
+        if winning_cells:
+            return ("win", self.current_player_turn, winning_cells)
+
+        if self.check_for_draw():
+            return ("draw", None, None)
+
+        return ("ongoing", None, None)
